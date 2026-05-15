@@ -16,9 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path,include
-
+from OAuth2.views import ForgetPasswordView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/auth/", include("OAuth2.urls")),
+    path(
+        "api/forgot-password/",
+        ForgetPasswordView.as_view(),
+        name="forgot-password"
+    ),
 ]
