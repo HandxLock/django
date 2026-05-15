@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import AppUser, MFAChallenge
-from .serializers import RegisterSerializer, LoginSerializer, VerifyMFASerializer
+from .serializers import RegisterSerializer, LoginSerializer, VerifyMFASerializer, ForgetPasswordSerializer
 from .services.mfa_service import create_mfa_challenge, verify_mfa_code
 from .services.email_service import send_mfa_email
 
@@ -91,3 +91,31 @@ class VerifyMFAView(APIView):
                 "email": user.email,
             }
         }, status=status.HTTP_200_OK)
+
+class ForgetPasswordView(APIView):
+
+    def post(self, request):
+        serializer = ForgetPasswordSerializer(data=request.data)
+
+        if not serializer.is_valid():
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        email = serializer.validated_data["email"]
+
+        try:
+            user = AppUser.objects.get(email=email)
+        except AppUser.DoesNotExist:
+            pass
+
+        return Response(
+            {
+                "message": (
+                    "Si el correo existe, se enviarán "
+                    "instrucciones para recuperar la contraseña."
+                )
+            },
+            status=status.HTTP_200_OK
+        )
